@@ -1,0 +1,5 @@
+# Add or change these lines in server.properties BEFORE the world is first created
+level-type=obpb\:one_block
+spawn-protection=0
+view-distance=6
+simulation-distance=5

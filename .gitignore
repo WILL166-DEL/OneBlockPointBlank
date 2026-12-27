@@ -1,0 +1,9 @@
+# Built files and other people's mods never go in the repo
+mods/*.jar
+mods/*.tmp
+pointblank/*
+!pointblank/.gitkeep
+builder/build-report.txt
+dist/
+test-server/
+__pycache__/

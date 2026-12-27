@@ -1,0 +1,51 @@
+{
+  "_help": "Edit, run Build Pools.bat, restart the game. weights = chance share of each drop type. gunTiers = which gun tiers can appear and how often. contentPackTier = the tier for guns from the pointblank folder.",
+  "contentPackTier": 5,
+  "itemCap": 40,
+  "autoPickup": 0,
+  "survivalEvery": 8,
+  "rescueCooldownSeconds": 300,
+  "phases": [
+    { "name": "Sidearms", "color": "green", "breaks": 0,
+      "weights": { "gun": 14, "ammo": 34, "attachment": 12, "throwable": 0, "parts": 10, "survival": 30 },
+      "gunTiers": { "1": 1 },
+      "blocks": { "grass_block": 25, "dirt": 25, "oak_log": 25, "oak_planks": 15, "cobblestone": 10 } },
+    { "name": "Close Quarters", "color": "aqua", "breaks": 150,
+      "weights": { "gun": 18, "ammo": 32, "attachment": 12, "throwable": 5, "parts": 15, "survival": 18 },
+      "gunTiers": { "1": 1, "2": 3 },
+      "blocks": { "stone": 35, "cobblestone": 20, "bricks": 20, "spruce_log": 15, "iron_ore": 10 } },
+    { "name": "Assault", "color": "yellow", "breaks": 400,
+      "weights": { "gun": 20, "ammo": 32, "attachment": 16, "throwable": 5, "parts": 12, "survival": 15 },
+      "gunTiers": { "2": 1, "3": 4 },
+      "blocks": { "deepslate": 30, "green_terracotta": 25, "brown_terracotta": 25, "copper_block": 10, "tuff": 10 } },
+    { "name": "Heavy Weapons", "color": "gold", "breaks": 800,
+      "weights": { "gun": 20, "ammo": 34, "attachment": 12, "throwable": 10, "parts": 10, "survival": 14 },
+      "gunTiers": { "3": 1, "4": 4 },
+      "blocks": { "netherrack": 30, "blackstone": 30, "basalt": 25, "nether_bricks": 15 } },
+    { "name": "Black Budget", "color": "light_purple", "breaks": 1400,
+      "weights": { "gun": 26, "ammo": 34, "attachment": 12, "throwable": 10, "parts": 8, "survival": 10 },
+      "gunTiers": { "4": 1, "5": 5 },
+      "blocks": { "end_stone": 35, "purpur_block": 30, "amethyst_block": 20, "iron_block": 10, "gold_block": 5 } }
+  ],
+  "starter": { "wooden_pickaxe": 1, "wooden_axe": 1, "wooden_shovel": 1, "bread": 4 },
+  "rescue": { "dirt": 16, "oak_sapling": 1, "bread": 4 },
+  "milestones": {
+    "1": { "oak_log": 6 },
+    "2": { "dirt": 12 },
+    "4": { "oak_sapling": 2, "bone_meal": 8 },
+    "6": { "cobblestone": 16 },
+    "8": { "water_bucket": 1 },
+    "12": { "bread": 8, "wheat_seeds": 4 },
+    "16": { "lava_bucket": 1 },
+    "24": { "chest": 2, "torch": 16 },
+    "150": { "pointblank:printer": 1 },
+    "400": { "obsidian": 14, "flint_and_steel": 1 },
+    "800": { "pointblank:workstation": 1 },
+    "1400": { "end_portal_frame": 12, "ender_eye": 12 }
+  },
+  "survival": {
+    "1": { "dirt": [15,4,8], "cobblestone": [15,8,16], "oak_log": [15,3,8], "oak_sapling": [6,1,2], "bread": [10,2,4], "torch": [8,4,8], "bone_meal": [6,3,6], "water_bucket": [2,1,1], "coal": [8,2,6], "iron_ingot": [8,1,4], "sand": [5,4,8] },
+    "2": { "iron_ingot": [16,3,8], "copper_ingot": [16,4,12], "gunpowder": [14,3,8], "redstone": [8,4,10], "glass_pane": [6,4,8], "cooked_beef": [12,3,6], "cobblestone": [8,16,32], "oak_log": [8,6,12] },
+    "4": { "diamond": [8,1,3], "gold_ingot": [12,3,8], "iron_ingot": [14,6,12], "copper_ingot": [12,8,16], "gunpowder": [14,6,12], "tnt": [8,1,3], "golden_apple": [6,1,2], "cooked_beef": [10,4,8], "cobblestone": [6,16,32] }
+  }
+}

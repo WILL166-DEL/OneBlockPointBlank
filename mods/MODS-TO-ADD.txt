@@ -1,0 +1,17 @@
+Put these in this folder. Pick the Fabric file for Minecraft 26.1.2 every time.
+
+REQUIRED
+  Fabric API                      any 26.1.2 build
+  GeckoLib                        geckolib-fabric-26.1.2-5.5.2.jar or newer for 26.1.2
+  Vic's Point Blank               pointblank-fabric-26.1.2-2.2.0.jar
+  oneblock-point-blank.jar  already here
+
+RECOMMENDED FOR 8 GB PCs
+  Sodium, Lithium, FerriteCore
+
+OPTIONAL
+  Point Blank: Loot 2.0.0+fabric-26.1.2   guns in structure chests (useful in the Nether and End)
+
+DO NOT ADD
+  KubeJS or LootJS (no Fabric build for 26.1.2)
+  Any other One Block mod or datapack (two engines would fight over the block)

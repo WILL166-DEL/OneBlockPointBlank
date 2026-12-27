@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "one_block_point_blank",
+  "version": "1.0.0",
+  "name": "One Block: Point Blank",
+  "description": "One regenerating block that pays out Vic's Point Blank guns, matching ammo, attachments and gear. Data only, no Java code.",
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=26.1 <26.2",
+    "fabric-api": "*"
+  },
+  "recommends": { "pointblank": "*", "geckolib": "*" }
+}
