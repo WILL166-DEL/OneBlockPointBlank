@@ -1,18 +1,14 @@
 """Starts a real Fabric server with Point Blank and plays the pack through console commands.
 Only run this if you accept the Minecraft EULA: https://aka.ms/MinecraftEULA
 Usage: python tests/game_test.py setup | run"""
-import hashlib, json, os, pathlib, queue, re, subprocess, sys, threading, time, urllib.parse, urllib.request
+import hashlib, json, os, pathlib, queue, re, subprocess, sys, threading, time, urllib.parse
+
+from net import get
 
 MC = '26.1.2'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIR = ROOT / 'test-server'
 MODS = ['fabric-api', 'geckolib', 'vics-point-blank']
-
-
-def get(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'OneBlockPointBlank-CI'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
 
 
 def setup():

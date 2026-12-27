@@ -1,9 +1,10 @@
 """Checks the built jar against Minecraft's own command and registry data, then simulates the loot.
 Usage: python tests/validate.py mods/oneblock-point-blank.jar"""
-import json,re,sys,zipfile,random,collections,urllib.request
+import json,re,sys,zipfile,random,collections
+from net import get
 MC='26.1.2'
 def vanilla(name):
-    with urllib.request.urlopen(f'https://raw.githubusercontent.com/misode/mcmeta/{MC}-summary/{name}/data.min.json',timeout=60) as r: return json.load(r)
+    return json.loads(get(f'https://raw.githubusercontent.com/misode/mcmeta/{MC}-summary/{name}/data.min.json'))
 cmd=vanilla('commands'); reg=vanilla('registries')
 z=zipfile.ZipFile(sys.argv[1]); installed=set(sys.argv[2].split(',')) if len(sys.argv)>2 and sys.argv[2] else None
 files={n:z.read(n).decode() for n in z.namelist()}; err=[]
