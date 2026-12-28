@@ -101,6 +101,8 @@ def run(command):
 
     s = Server(command)
     s.until(r'Done \(', 900)
+    # The pack's own setup releases the chunk when it finishes, so hold it only after that
+    s.wait(lambda: s.score('#state') in (1, -1))
     s.cmd('forceload add 0 0')
     marker = '@e[type=minecraft:marker,tag=obpb.block,limit=1]'
     ready = s.wait(lambda: s.score('#state') == 1 and s.score(marker) is not None)

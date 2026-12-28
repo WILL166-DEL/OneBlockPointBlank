@@ -92,6 +92,7 @@ foreach ($t in (Keys $arsenal.attachments)) { foreach ($id in @((Prop $arsenal.a
 foreach ($id in @($arsenal.throwables))  { if (InBase $id) { $thr += $id } else { $missing += $id } }
 foreach ($id in @($arsenal.partsCommon)) { if (InBase $id) { $partsC += $id } else { $missing += $id } }
 foreach ($id in @($arsenal.partsRare))   { if (InBase $id) { $partsR += $id } else { $missing += $id } }
+$listed = @($guns.Keys) + @($ammo.Keys) + @($att.Keys) + $thr + $partsC + $partsR + $ignore
 $pt = [int]$settings.contentPackTier
 foreach ($id in @($found.Keys | Sort-Object)) {
   if ($ignore -contains $id) { continue }
@@ -257,6 +258,8 @@ Say ''
 Say "Built mods/$jarName with $($guns.Count) guns, $($ammo.Count) ammo types, $($att.Count) attachments. Content packs scanned: $packs"
 $noAmmo = @($guns.Keys | Where-Object { -not $guns[$_].ammo })
 if ($noAmmo.Count) { Say "Guns with no ammo listed (they drop alone): $($noAmmo -join ', ')" }
+$extra = @($found.Keys | Where-Object { $langIds.Count -gt 20 -and $found[$_].src -eq $baseSrc -and $listed -notcontains $_ } | Sort-Object)
+if ($extra.Count) { Say "In your Point Blank jar but not in the built-in list (added automatically): $(@($extra | ForEach-Object { "$_ ($($found[$_].type), ammo: $($found[$_].ammo -join '/'))" }) -join ', ')" }
 if ($missing.Count) { Say "In the built-in list but not in your Point Blank jar (left out): $($missing -join ', ')" }
 if ($unsorted.Count) { Say "Not sorted, so they will not drop. Add them to arsenal.json if you want them: $($unsorted -join ', ')" }
 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot 'build-report.txt'), ($report -join "`r`n"), $utf8)
