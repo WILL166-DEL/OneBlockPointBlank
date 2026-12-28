@@ -1,7 +1,7 @@
 {
   "_help": "guns: id -> [tier 1-5, ammo id]. ammo: id -> [min, max] rounds per drop. attachments: tier -> ids. Content packs are found automatically; add an id here only to change its tier.",
   "guns": {
-    "glock17": [1,"ammo9mm"], "m9": [1,"ammo9mm"], "p30l": [1,"ammo9mm"], "m1911a1": [1,"ammo45acp"], "usp45": [1,"ammo45acp"], "rhino": [1,"ammo357"],
+    "glock17": [1,"ammo9mm"], "m9": [1,"ammo9mm"], "p30l": [1,"ammo9mm"], "m1911a1": [1,"ammo45acp"], "usp45": [1,"ammo45acp"], "rhino": [1,"ammo357"], "mk23": [1,"ammo45acp"],
     "glock18": [2,"ammo9mm"], "tti_viper": [2,"ammo45acp"], "deserteagle": [2,"ammo50ae"], "mp5": [2,"ammo9mm"], "mp7": [2,"ammo46"], "ro635": [2,"ammo9mm"], "ump45": [2,"ammo45acp"], "vector": [2,"ammo45acp"], "p90": [2,"ammo57"], "ar57": [2,"ammo57"], "m950": [2,"ammo9mm"], "tmp": [2,"ammo9mm"],
     "m590": [2,"ammo12gauge"], "m870": [2,"ammo12gauge"], "citoricxs": [2,"ammo12gauge"], "hs12": [2,"ammo12gauge"], "spas12": [2,"ammo12gauge"], "m1014": [2,"ammo12gauge"],
     "aa12": [3,"ammo12gauge"], "ak47": [3,"ammo762"], "ak74": [3,"ammo545"], "ak12": [3,"ammo545"], "an94": [3,"ammo545"], "m4a1": [3,"ammo556"], "m4a1mod1": [3,"ammo556"], "m4sopmodii": [3,"ammo556"], "star15": [3,"ammo556"], "m16a1": [3,"ammo556"], "hk416": [3,"ammo556"], "scarl": [3,"ammo556"], "aug": [3,"ammo556"], "g36c": [3,"ammo556"], "g36k": [3,"ammo556"], "g41": [3,"ammo556"], "xm7": [3,"ammo68"], "g3": [3,"ammo762x51"],
@@ -25,5 +25,5 @@
   "throwables": ["grenade"],
   "partsCommon": ["gunmetal_ingot","gunmetal_nugget","gunmetal_mesh","guninternals"],
   "partsRare": ["processor","motor","printer","workstation"],
-  "ignore": ["ammocreative"]
+  "ignore": ["ammocreative", "ammodefault"]
 }

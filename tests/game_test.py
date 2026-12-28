@@ -129,6 +129,8 @@ def run(command):
                 s.cmd(f'loot spawn 0.5 300 0.5 loot obpb:test/all_{group}')
                 missing += [i for i in ids[start:start + 20]
                             if not s.passes(f'if entity @e[type=minecraft:item,nbt={{Item:{{id:"pointblank:{i}"}}}}]')]
+            for i in missing:   # let Minecraft say why
+                print(i, '->', s.cmd(f'clear @a pointblank:{i}'), flush=True)
             check(f'every Point Blank item exists: {group}', not missing, f'(missing: {", ".join(missing) or "none"})')
         s.cmd('kill @e[type=minecraft:item]')
         s.cmd('loot spawn 0.5 300 0.5 loot obpb:kit/t5/ammo50bmg')
