@@ -96,7 +96,7 @@ class Server:
 
 def play(s, check, marker):
     """Two simulated players join, mine the block, and fight a deathmatch."""
-    ann, ben = 'ObpbAnn', 'ObpbBen'
+    ann, ben = 'TestAnn', 'TestBen'
 
     def near(name, x, y, z, r, where='minecraft:overworld'):
         return s.passes(f'in {where} positioned {x} {y} {z} if entity @a[name={name},distance=..{r}]')
@@ -150,6 +150,21 @@ def play(s, check, marker):
     check('the winner goes back to the island', s.wait(lambda: s.score('#dm') == 0 and near(ann, 0.5, 65, 0.5, 2), 30),
           s.cmd(f'data get entity {ann} Pos').strip()[-90:])
     check('the next countdown starts', s.score('#dm_left') > 35000, f'({s.score("#dm_left")} ticks)')
+    # Second match: a loser watches as a spectator, sudden death, and both go home
+    s.cmd(f'player {ben} spawn at 0.5 65 0.5')
+    s.wait(lambda: near(ben, 0.5, 65, 0.5, 3), 60)
+    s.cmd('function obpb:admin/deathmatch_start')
+    s.wait(lambda: s.score('#dm') == 2, 90)
+    s.cmd('scoreboard players set #time obpb 7490')
+    check('sudden death starts if nobody has won', s.wait(lambda: s.passes(
+        f'if entity @a[name={ann},nbt={{active_effects:[{{id:"minecraft:wither"}}]}}]'), 10))
+    s.cmd(f'execute as {ben} run function obpb:dm/eliminate')
+    check('a loser becomes a spectator in the arena', s.wait(lambda: s.passes(
+        f'in obpb:arena positioned 0 -45 0 if entity @a[name={ben},gamemode=spectator,distance=..20]'), 10))
+    check('both players go home in survival mode', s.wait(lambda: all(s.passes(
+        f'in minecraft:overworld positioned 0.5 65 0.5 if entity @a[name={n},gamemode=survival,distance=..3]') for n in (ann, ben)), 30))
+    s.cmd(f'player {ben} kill')
+    time.sleep(1)
     # A solo test match, started and stopped by an admin
     s.cmd('function obpb:admin/deathmatch_start')
     check('an admin can start a match alone', s.wait(lambda: s.score('#dm') == 1, 60))
@@ -221,8 +236,40 @@ def run(command):
     print('Game test passed')
 
 
+def upgrade(command):
+    """Makes a world with version 1.0.0, then opens it with the new jar."""
+    jar = DIR / 'mods' / 'oneblock-point-blank.jar'
+    new = jar.read_bytes()
+    props = DIR / 'server.properties'
+    props.write_text(re.sub(r'level-name=.*\n', '', props.read_text()) + '\nlevel-name=upgrade\n')
+    try:
+        jar.write_bytes(get('https://github.com/WILL166-DEL/OneBlockPointBlank/releases/download/v1.0.0/oneblock-point-blank.jar'))
+        s = Server(command)
+        s.until(r'Done \(', 900)
+        if not s.wait(lambda: s.score('#state') == 1):
+            sys.exit('The 1.0.0 world did not start')
+        s.p.stdin.write('stop\n')
+        s.p.stdin.flush()
+        s.p.wait(120)
+    finally:
+        jar.write_bytes(new)
+    s = Server(command)
+    s.until(r'Done \(', 900)
+    s.cmd('execute in obpb:arena run forceload add 0 0')
+    arena = s.wait(lambda: s.passes('in obpb:arena if block 0 -61 0 minecraft:stone_bricks'))
+    ok = arena and s.score('#state') == 1 and s.score('#dm_left') == 36000
+    s.p.stdin.write('stop\n')
+    s.p.stdin.flush()
+    s.p.wait(120)
+    print(f'\n>>> {"PASS" if ok else "FAIL"}: a 1.0.0 world gains the deathmatch when updated (arena {arena})', flush=True)
+    if not ok:
+        sys.exit('FAILED: updating a 1.0.0 world')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['setup']:
         setup()
+    elif sys.argv[1:2] == ['upgrade']:
+        upgrade(['java', '-Xmx3G', '-jar', 'server.jar', 'nogui'])
     else:
         run(sys.argv[2:] or ['java', '-Xmx3G', '-jar', 'server.jar', 'nogui'])

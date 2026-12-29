@@ -48,6 +48,28 @@ Run these in a throwaway world.
 | `/trigger obpb.rescue` | You return to the block with dirt, a sapling and bread |
 | Quit, reopen the world | The count and phase are kept |
 
+## Deathmatch
+
+After 30 minutes of play, everyone is teleported to a walled-in arena. The border closes in for 5 minutes, and the last one standing wins.
+
+- A bar at the top counts down. The clock only runs while someone is online, and is saved when you quit.
+- It needs 2 players. With one, it waits at 10 seconds until someone joins.
+- You bring your own gear and keep it if you die. Anyone without a gun gets a pistol and ammo.
+- Nobody can be hurt for the first 15 seconds. Outside the border, you take damage.
+- If you die, you watch as a spectator. When it ends, everyone goes back to where they were and the 30 minutes start again.
+- If nobody has won 1 minute after the border stops, sudden death begins.
+- The arena is its own dimension, rebuilt before every match. Your island and its border are never touched.
+
+| Command | What it does |
+|---|---|
+| `/function obpb:admin/deathmatch_start` | Starts a match in 10 seconds, even alone |
+| `/function obpb:admin/deathmatch_stop` | Ends the match, sends everyone back and restarts the clock |
+| `/function obpb:admin/deathmatch_off` and `deathmatch_on` | Turns deathmatches off or on |
+
+Change the time, border speed and sizes under `deathmatch` in `builder/settings.json`. `arenaSize` can be 16 to 96.
+
+**Updating from 1.0.0:** back up your world, replace `oneblock-point-blank.jar`, and open the same world.
+
 ## Multiplayer and LAN
 
 - Server and every player need the same Minecraft version, Point Blank version and content pack zips.
@@ -76,6 +98,7 @@ Edit, run `Build Pools.bat`, restart the game.
 | "Pick up your loot first" | 40 item stacks are lying nearby. Collect them, or raise `itemCap` |
 | Block does not come back | Run `/function obpb:admin/status`. If loaded blocks is 0, stand in the block's spot and run `obpb:admin/new_block` |
 | Block flickers, or drops come twice | Another One Block mod or datapack is installed. Remove it |
+| "The arena is missing" | Close and reopen the world, then run `/function obpb:admin/deathmatch_on` |
 | Kicked on join, or a registry mismatch | Different content packs or versions. Copy the server's `mods/` and `pointblank/` |
 | Content pack crashes on start | Remove packs, then add them back one at a time. Check `logs/latest.log` |
 | Content pack not found | `ext.json` must be at the top of the zip, not inside another folder |
