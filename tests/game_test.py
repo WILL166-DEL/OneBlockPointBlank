@@ -155,6 +155,9 @@ def play(s, check, marker):
     s.wait(lambda: near(ben, 0.5, 65, 0.5, 3), 60)
     s.cmd('function obpb:admin/deathmatch_start')
     s.wait(lambda: s.score('#dm') == 2, 90)
+    for n in (ann, ben):
+        for k in ('rx', 'ry', 'rz'):
+            s.cmd(f'scoreboard players get {n} obpb.{k}')
     s.cmd('scoreboard players set #time obpb 7490')
     check('sudden death starts if nobody has won', s.wait(lambda: s.passes(
         f'if entity @a[name={ann},nbt={{active_effects:[{{id:"minecraft:wither"}}]}}]'), 10))
@@ -162,7 +165,8 @@ def play(s, check, marker):
     check('a loser becomes a spectator in the arena', s.wait(lambda: s.passes(
         f'in obpb:arena positioned 0 -45 0 if entity @a[name={ben},gamemode=spectator,distance=..20]'), 10))
     check('both players go home in survival mode', s.wait(lambda: all(s.passes(
-        f'in minecraft:overworld positioned 0.5 65 0.5 if entity @a[name={n},gamemode=survival,distance=..3]') for n in (ann, ben)), 30))
+        f'in minecraft:overworld positioned 0.5 65 0.5 if entity @a[name={n},gamemode=survival,distance=..3]') for n in (ann, ben)), 30),
+          ''.join(s.cmd(f'data get entity {n} {k}') for n in (ann, ben) for k in ('Pos', 'Dimension', 'playerGameType', 'Tags', 'Health')))
     s.cmd(f'player {ben} kill')
     time.sleep(1)
     # A solo test match, started and stopped by an admin
