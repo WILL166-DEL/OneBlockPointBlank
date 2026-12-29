@@ -107,7 +107,7 @@ def play(s, check, marker):
 
     s.cmd('function obpb:admin/deathmatch_off')
     s.cmd('kill @e[type=minecraft:item]')
-    s.cmd(f'player {ann} spawn at 0.5 65 0.5')
+    s.cmd(f'player {ann} spawn at 0.5 65 0.5 facing 0 90 in minecraft:overworld in survival')
     check('a player can join and starts on the block', s.wait(lambda: near(ann, 0.5, 65, 0.5, 1), 60))
     before = s.score(marker)
     s.cmd(f'player {ann} look down')
@@ -117,7 +117,7 @@ def play(s, check, marker):
     time.sleep(1)
     check('a player can mine the block 5 times', mined, f'(breaks {s.score(marker) - before})')
     check('mining does not drop the player into the void', near(ann, 0.5, 65, 0.5, 1.5), s.cmd(f'data get entity {ann} Pos').strip()[-90:])
-    s.cmd(f'player {ben} spawn at 0.5 65 0.5')
+    s.cmd(f'player {ben} spawn at 0.5 65 0.5 facing 0 90 in minecraft:overworld in survival')
     check('a second player can join', s.wait(lambda: near(ben, 0.5, 65, 0.5, 3), 60))
     s.cmd('clear @a')
     world_before = border('minecraft:overworld')
@@ -151,7 +151,7 @@ def play(s, check, marker):
           s.cmd(f'data get entity {ann} Pos').strip()[-90:])
     check('the next countdown starts', s.score('#dm_left') > 35000, f'({s.score("#dm_left")} ticks)')
     # Second match: a loser watches as a spectator, sudden death, and both go home
-    s.cmd(f'player {ben} spawn at 0.5 65 0.5')
+    s.cmd(f'player {ben} spawn at 0.5 65 0.5 facing 0 90 in minecraft:overworld in survival')
     s.wait(lambda: near(ben, 0.5, 65, 0.5, 3), 60)
     s.cmd('function obpb:admin/deathmatch_start')
     s.wait(lambda: s.score('#dm') == 2, 90)
