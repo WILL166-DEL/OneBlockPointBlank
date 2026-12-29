@@ -8,7 +8,7 @@ from net import get
 MC = '26.1.2'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIR = ROOT / 'test-server'
-MODS = ['fabric-api', 'geckolib', 'vics-point-blank']
+MODS = ['fabric-api', 'geckolib', 'vics-point-blank', 'carpet']   # carpet adds simulated players, for testing only
 
 
 def setup():
@@ -20,8 +20,11 @@ def setup():
         if pid in done:
             continue
         done.add(pid)
-        q = urllib.parse.urlencode({'loaders': '["fabric"]', 'game_versions': f'["{MC}"]'})
-        versions = json.loads(get(f'https://api.modrinth.com/v2/project/{pid}/version?{q}'))
+        for game in (MC, '26.1.1', '26.1'):   # some mods list only the first 26.1 version
+            q = urllib.parse.urlencode({'loaders': '["fabric"]', 'game_versions': f'["{game}"]'})
+            versions = json.loads(get(f'https://api.modrinth.com/v2/project/{pid}/version?{q}'))
+            if versions or project != 'carpet':
+                break
         if not versions:
             sys.exit(f'No Fabric {MC} build of {project} on Modrinth')
         v = next((x for x in versions if x['version_type'] == 'release'), versions[0])
@@ -91,6 +94,70 @@ class Server:
         return False
 
 
+def play(s, check, marker):
+    """Two simulated players join, mine the block, and fight a deathmatch."""
+    ann, ben = 'ObpbAnn', 'ObpbBen'
+
+    def near(name, x, y, z, r, where='minecraft:overworld'):
+        return s.passes(f'in {where} positioned {x} {y} {z} if entity @a[name={name},distance=..{r}]')
+
+    def border(where='obpb:arena'):
+        m = re.search(r'currently (\d+)', s.cmd(f'execute in {where} run worldborder get'))
+        return int(m.group(1)) if m else None
+
+    s.cmd('function obpb:admin/deathmatch_off')
+    s.cmd('kill @e[type=minecraft:item]')
+    s.cmd(f'player {ann} spawn at 0.5 65 0.5')
+    check('a player can join and starts on the block', s.wait(lambda: near(ann, 0.5, 65, 0.5, 1), 60))
+    before = s.score(marker)
+    s.cmd(f'player {ann} look down')
+    s.cmd(f'player {ann} attack continuous')
+    mined = s.wait(lambda: s.score(marker) >= before + 5, 90)
+    s.cmd(f'player {ann} stop')
+    time.sleep(1)
+    check('a player can mine the block 5 times', mined, f'(breaks {s.score(marker) - before})')
+    check('mining does not drop the player into the void', near(ann, 0.5, 65, 0.5, 1.5), s.cmd(f'data get entity {ann} Pos').strip()[-90:])
+    s.cmd(f'player {ben} spawn at 0.5 65 0.5')
+    check('a second player can join', s.wait(lambda: near(ben, 0.5, 65, 0.5, 3), 60))
+    s.cmd('clear @a')
+    world_before = border('minecraft:overworld')
+    s.cmd('scoreboard players set #dm_on obpb 1')
+    left = s.score('#dm_left')
+    time.sleep(3)
+    check('the 30 minute countdown runs', 0 < left <= 36000 and s.score('#dm_left') < left, f'({left} ticks left)')
+    s.cmd('scoreboard players set #dm_left obpb 700')   # skip to the last 35 seconds
+    started = s.wait(lambda: s.score('#dm') == 1, 90)
+    check('the deathmatch starts when the countdown ends', started, f'(left {s.score("#dm_left")}, prep {s.score("#prep")})')
+    if not started:
+        return
+    for name in (ann, ben):
+        check(f'{name} is teleported into the arena', near(name, 0, -60, 0, 70, 'obpb:arena'), s.cmd(f'data get entity {name} Pos').strip()[-90:])
+        check(f'{name} has a gun', s.passes(f'if items entity {name} container.* #obpb:all_guns'))
+    check('the arena is built', s.passes('in obpb:arena if block 7 -60 7 minecraft:polished_blackstone_bricks')
+          and s.passes('in obpb:arena if block 0 -61 0 minecraft:stone_bricks'))
+    check('the border starts at full size', border() == 96, f'({border()})')
+    check('fighting starts after the grace period', s.wait(lambda: s.score('#dm') == 2, 40))
+    first = border()
+    time.sleep(10)
+    second = border()
+    check('the border keeps closing in', second < first <= 96, f'({first} then {second})')
+    check('the island border is untouched', border('minecraft:overworld') == world_before, f'({world_before})')
+    s.cmd(f'execute in minecraft:overworld run tp {ann} 0.5 65 0.5')
+    check('players cannot leave the match', s.wait(lambda: near(ann, 0, -60, 0, 70, 'obpb:arena'), 5))
+    s.cmd(f'execute in obpb:arena run tp {ben} 60 -60 0')
+    check('the border hurts and kills players outside it', s.wait(lambda: s.score('#dm') == 3, 60), f'(state {s.score("#dm")})')
+    check('the survivor wins', s.score('#alive') == 1 and s.passes(f'if entity @a[name={ann},tag=obpb.dm]'), f'(alive {s.score("#alive")})')
+    check('the winner goes back to the island', s.wait(lambda: s.score('#dm') == 0 and near(ann, 0.5, 65, 0.5, 2), 30),
+          s.cmd(f'data get entity {ann} Pos').strip()[-90:])
+    check('the next countdown starts', s.score('#dm_left') > 35000, f'({s.score("#dm_left")} ticks)')
+    # A solo test match, started and stopped by an admin
+    s.cmd('function obpb:admin/deathmatch_start')
+    check('an admin can start a match alone', s.wait(lambda: s.score('#dm') == 1, 60))
+    s.cmd('function obpb:admin/deathmatch_stop')
+    check('an admin can stop a match', s.wait(lambda: s.score('#dm') == 0 and near(ann, 0.5, 65, 0.5, 2), 15))
+    s.cmd(f'player {ann} kill')
+
+
 def run(command):
     failures = []
 
@@ -136,6 +203,7 @@ def run(command):
         s.cmd('loot spawn 0.5 300 0.5 loot obpb:kit/t5/ammo50bmg')
         check('a gun drops with its ammo', all(
             s.passes(f'if entity @e[type=minecraft:item,nbt={{Item:{{id:"pointblank:{i}"}}}}]') for i in ('gm6lynx', 'ammo50bmg')))
+        play(s, check, marker)
     bad = [x.strip() for x in s.log if 'obpb' in x and re.search(r'/(ERROR|WARN)\]|Failed to load|Couldn.t', x)]
     check('no errors about this pack in the log', not bad, '\n'.join(bad[:10]))
     s.p.stdin.write('stop\n')

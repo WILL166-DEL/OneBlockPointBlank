@@ -58,7 +58,7 @@ def arg(p,node,s):
         except Exception:ok=False
     elif p=='minecraft:swizzle':ok=set(a)<=set('xyz')
     elif p=='minecraft:operation':ok=a in('=','+=','-=','%=','*=','/=','<','>','><')
-    elif p=='minecraft:dimension':ok=a=='minecraft:overworld'
+    elif p=='minecraft:dimension':ok=a in('minecraft:overworld','minecraft:the_nether','minecraft:the_end','obpb:arena')
     elif p in('minecraft:resource','minecraft:resource_location','minecraft:resource_key'):
         r_=node.get('properties',{}).get('registry','').replace('minecraft:','')
         ok= strip(a) in reg.get(r_,[strip(a)])
@@ -88,6 +88,7 @@ for n,t in files.items():
     for i,l in enumerate(t.split('\n')):
         l=l.strip()
         if not l or l[0]=='#':continue
+        if l[0]=='$':l=re.sub(r'\$\((\w+)\)',lambda m:'minecraft:overworld' if m[1]=='d' else '1.5',l[1:])
         nc+=1
         if not parse(cmd,l):err.append((n,i+1,l))
         for x in re.findall(r'type=([\w:]+)',l):

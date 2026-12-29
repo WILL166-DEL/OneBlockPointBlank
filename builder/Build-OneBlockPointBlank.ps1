@@ -233,7 +233,18 @@ foreach ($m in (Keys $settings.milestones)) {
 }
 PutFn 'block/milestones' $ms
 foreach ($k in 'starter', 'rescue') { $o = Prop $settings $k; PutTable $k @(Keys $o | ForEach-Object { $q = [int](Prop $o $_); Pool (VanillaEntry $_ $q $q 1) }) }
-PutFn 'setup/settings' @("scoreboard players set #item_cap obpb $([int]$settings.itemCap)", "scoreboard players set #rescue_cooldown obpb $(20 * [int]$settings.rescueCooldownSeconds)", "execute unless score #auto_pickup obpb matches 0..1 run scoreboard players set #auto_pickup obpb $([int]$settings.autoPickup)")
+$d = $settings.deathmatch
+$size = [Math]::Max(16, [Math]::Min(96, [int]$d.arenaSize)); $final = [Math]::Max(1, [Math]::Min($size, [int]$d.finalSize))
+$close = [Math]::Max(1, [int](60 * [double]$d.closeMinutes)); $total = [Math]::Max(1200, [int](1200 * [double]$d.minutes))
+$grace = 20 * [int]$d.graceSeconds; $on = 0; if ($d.enabled) { $on = 1 }; $rep = 0; if ($d.repeat) { $rep = 1 }
+PutFn 'dm/border_open' @('worldborder center 0 0', "worldborder set $size", 'worldborder damage buffer 0', 'worldborder damage amount 1', 'worldborder warning distance 4')
+PutFn 'dm/border_close' @("worldborder set $final $($close)s")
+PutFn 'dm/spread' @("execute in obpb:arena run spreadplayers 0 0 6 $([int][Math]::Floor($size * 0.4)) false @a[tag=obpb.dm]")
+PutTable 'deathmatch_kit' @(Pool (RefEntry 'pool/guns_p1' 1))
+$dmSet = @("scoreboard players set #dm_total obpb $total", "scoreboard players set #dm_secs obpb $([int]($total / 20))", "scoreboard players set #dm_min obpb $([Math]::Max(1, [int]$d.minPlayers))",
+  "scoreboard players set #dm_repeat obpb $rep", "scoreboard players set #dm_grace obpb $grace", "scoreboard players set #dm_size obpb $size", "scoreboard players set #dm_sudden obpb $($grace + 20 * ($close + [int]$d.suddenDeathSeconds))",
+  "execute unless score #dm_on obpb matches 0..1 run scoreboard players set #dm_on obpb $on", 'execute unless score #dm obpb matches 0..3 run function obpb:dm/reset', 'execute if score #dm_left obpb > #dm_total obpb run scoreboard players operation #dm_left obpb = #dm_total obpb')
+PutFn 'setup/settings' ($dmSet + @("scoreboard players set #item_cap obpb $([int]$settings.itemCap)", "scoreboard players set #rescue_cooldown obpb $(20 * [int]$settings.rescueCooldownSeconds)", "execute unless score #auto_pickup obpb matches 0..1 run scoreboard players set #auto_pickup obpb $([int]$settings.autoPickup)"))
 
 # ---------- 5. Write the jar ----------
 $tpl = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'template')).Path

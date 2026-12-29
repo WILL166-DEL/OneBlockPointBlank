@@ -60,7 +60,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Download Fabric, GeckoLib and Point Blank
+      - name: Download Fabric, GeckoLib, Point Blank and simulated players
         run: python3 tests/game_test.py setup
       - name: Build the jar from the real Point Blank file
         shell: pwsh

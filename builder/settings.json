@@ -5,6 +5,17 @@
   "autoPickup": 0,
   "survivalEvery": 8,
   "rescueCooldownSeconds": 300,
+  "deathmatch": {
+    "enabled": true,
+    "minutes": 30,
+    "minPlayers": 2,
+    "repeat": true,
+    "graceSeconds": 15,
+    "arenaSize": 96,
+    "finalSize": 4,
+    "closeMinutes": 5,
+    "suddenDeathSeconds": 60
+  },
   "phases": [
     { "name": "Sidearms", "color": "green", "breaks": 0,
       "weights": { "gun": 14, "ammo": 34, "attachment": 12, "throwable": 0, "parts": 10, "survival": 30 },
