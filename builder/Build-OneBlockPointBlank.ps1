@@ -240,7 +240,7 @@ $grace = 20 * [int]$d.graceSeconds; $on = 0; if ($d.enabled) { $on = 1 }; $rep =
 PutFn 'dm/border_open' @('worldborder center 0 0', "worldborder set $size", 'worldborder damage buffer 0', 'worldborder damage amount 1', 'worldborder warning distance 4')
 PutFn 'dm/border_close' @("worldborder set $final $($close)s")
 $pads = @(ReadJson (Join-Path $PSScriptRoot 'arena-spawns.json') | ForEach-Object { , $_ } | Where-Object { [Math]::Max([Math]::Abs($_[0] + 0.5), [Math]::Abs($_[1] + 0.5)) + 1.5 -le $size / 2 })
-$pn = 0; $padFn = @($pads | ForEach-Object { "execute if score #pad obpb matches $pn run tp @s $($_[0]).5 -60 $($_[1]).5 facing 0.5 -58 0.5"; $pn++ })
+$pn = 0; $padFn = @($pads | ForEach-Object { "execute if score #pad obpb matches $pn run tp @s $($_[0]) -60 $($_[1]) facing 0.5 -58 0.5"; $pn++ })
 PutFn 'dm/pads' $padFn
 PutFn 'dm/spread' @("scoreboard players set #pads obpb $($pads.Count)", "execute store result score #pad obpb run random value 0..$($pads.Count - 1)", 'execute as @e[type=minecraft:player,tag=obpb.dm,sort=random] in obpb:arena run function obpb:dm/pad')
 PutTable 'deathmatch_kit' @(Pool (RefEntry 'pool/guns_p1' 1))

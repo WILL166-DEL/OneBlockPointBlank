@@ -4,6 +4,9 @@ A Minecraft mod where you start on a single block. Each time you break it, it co
 
 **[Download the latest version](https://github.com/WILL166-DEL/OneBlockPointBlank/releases/latest)** | Minecraft **26.1.2** | **Fabric**
 
+![The deathmatch arena](docs/arena.jpg)
+*Preview of the deathmatch arena, drawn from the real build with Minecraft's textures.*
+
 ## Mods you need
 
 This mod does not work on its own. Put all four files in your `mods` folder:
@@ -63,9 +66,10 @@ Stand next to the block, run one, then break the block a few times. Every gun sh
 ### 4. The deathmatch
 
 1. Run `/function obpb:admin/deathmatch_start`. It starts in 10 seconds, even if you are alone.
-2. You should be teleported into the arena. Nobody can be hurt for the first 15 seconds.
-3. The border should then start closing in. Standing outside it should hurt you.
-4. Run `/function obpb:admin/deathmatch_stop`. You should go back to where you were.
+2. You should land on a spawn pad in the stadium, facing the centre. Nobody can be hurt for the first 15 seconds.
+3. Look around: there is a foundry, a neon city, a frozen fortress and a jungle temple, with a raised centre marked by four coloured beams.
+4. The border should then start closing in. Standing outside it should hurt you.
+5. Run `/function obpb:admin/deathmatch_stop`. You should go back to where you were.
 
 Then play a full match with at least one friend. The last player standing should win, and anyone who dies should watch as a spectator until it ends.
 
@@ -112,4 +116,5 @@ Commands need **Allow Commands** on, or operator rights on a server. Only `/trig
 - To run the full test, go to **Actions > Build > Run workflow** and tick the server test. It starts a real Fabric server with simulated players. Ticking it means you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA).
 - To publish an update, run the same workflow with a new version number, such as `1.2.0`.
 - `builder/settings.json` holds the phases, drop chances and deathmatch timing. `builder/arsenal.json` holds each gun's tier and ammo.
+- `tools/make_arena.py` draws the arena. Run it, then rebuild, to change the design.
 - Don't upload Point Blank, GeckoLib or content packs here. They belong to their authors.
