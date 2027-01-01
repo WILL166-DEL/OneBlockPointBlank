@@ -94,6 +94,16 @@ class Server:
         return False
 
 
+# A few landmarks: if these are right, every section of the arena was placed
+LANDMARKS = ((15, -49, 15, 'minecraft:beacon'), (-16, -49, -16, 'minecraft:beacon'), (28, -60, -29, 'minecraft:black_concrete'),
+             (-36, -46, 36, 'minecraft:emerald_block'), (36, -40, 36, '#minecraft:ice'), (0, -59, 0, 'minecraft:ochre_froglight'),
+             (-42, -40, -42, 'minecraft:campfire'), (48, -56, 20, 'minecraft:sea_lantern'), (-74, -11, 74, 'minecraft:verdant_froglight'))
+
+
+def landmarks(s):
+    return [f'{x} {y} {z} {b}' for x, y, z, b in LANDMARKS if not s.passes(f'in obpb:arena if block {x} {y} {z} {b}')]
+
+
 def play(s, check, marker):
     """Two simulated players join, mine the block, and fight a deathmatch."""
     ann, ben = 'TestAnn', 'TestBen'
@@ -133,8 +143,9 @@ def play(s, check, marker):
     for name in (ann, ben):
         check(f'{name} is teleported into the arena', near(name, 0, -60, 0, 70, 'obpb:arena'), s.cmd(f'data get entity {name} Pos').strip()[-90:])
         check(f'{name} has a gun', s.passes(f'if items entity {name} container.* #obpb:all_guns'))
-    check('the arena is built', s.passes('in obpb:arena if block 7 -60 7 minecraft:polished_blackstone_bricks')
-          and s.passes('in obpb:arena if block 0 -61 0 minecraft:stone_bricks'))
+        check(f'{name} starts on a spawn pad', s.passes(f'as {name} at @s if block ~ ~-1 ~ #obpb:pad_lights'))
+    wrong = landmarks(s)
+    check('the arena is built', not wrong, f'(wrong: {wrong})')
     check('the border starts at full size', border() == 96, f'({border()})')
     check('fighting starts after the grace period', s.wait(lambda: s.score('#dm') == 2, 40))
     first = border()
@@ -144,7 +155,7 @@ def play(s, check, marker):
     check('the island border is untouched', border('minecraft:overworld') == world_before, f'({world_before})')
     s.cmd(f'execute in minecraft:overworld run tp {ann} 0.5 65 0.5')
     check('players cannot leave the match', s.wait(lambda: near(ann, 0, -60, 0, 70, 'obpb:arena'), 5))
-    s.cmd(f'execute in obpb:arena run tp {ben} 60 -60 0')
+    s.cmd(f'execute in obpb:arena run tp {ben} 60 -44 0')
     check('the border hurts and kills players outside it', s.wait(lambda: s.score('#dm') == 3, 60), f'(state {s.score("#dm")})')
     check('the survivor wins', s.score('#alive') == 1 and s.passes(f'if entity @a[name={ann},tag=obpb.dm]'), f'(alive {s.score("#alive")})')
     check('the winner goes back to the island', s.wait(lambda: s.score('#dm') == 0 and near(ann, 0.5, 65, 0.5, 2), 30),
@@ -241,17 +252,18 @@ def run(command):
 
 
 def upgrade(command):
-    """Makes a world with version 1.0.0, then opens it with the new jar."""
+    """Makes a world with version 1.1.0, arena included, then opens it with the new jar."""
     jar = DIR / 'mods' / 'oneblock-point-blank.jar'
     new = jar.read_bytes()
     props = DIR / 'server.properties'
     props.write_text(re.sub(r'level-name=.*\n', '', props.read_text()) + '\nlevel-name=upgrade\n')
     try:
-        jar.write_bytes(get('https://github.com/WILL166-DEL/OneBlockPointBlank/releases/download/v1.0.0/oneblock-point-blank.jar'))
+        jar.write_bytes(get('https://github.com/WILL166-DEL/OneBlockPointBlank/releases/download/v1.1.0/oneblock-point-blank.jar'))
         s = Server(command)
         s.until(r'Done \(', 900)
         if not s.wait(lambda: s.score('#state') == 1):
-            sys.exit('The 1.0.0 world did not start')
+            sys.exit('The 1.1.0 world did not start')
+        s.cmd('execute in obpb:arena run forceload add -48 -48 47 47')
         s.p.stdin.write('stop\n')
         s.p.stdin.flush()
         s.p.wait(120)
@@ -259,15 +271,17 @@ def upgrade(command):
         jar.write_bytes(new)
     s = Server(command)
     s.until(r'Done \(', 900)
-    s.cmd('execute in obpb:arena run forceload add 0 0')
-    arena = s.wait(lambda: s.passes('in obpb:arena if block 0 -61 0 minecraft:stone_bricks'))
+    for _ in range(140):   # the steps the countdown runs, one per tick
+        s.cmd('function obpb:dm/prep')
+    wrong = landmarks(s)
+    arena = not wrong
     ok = arena and s.score('#state') == 1 and s.score('#dm_left') == 36000
     s.p.stdin.write('stop\n')
     s.p.stdin.flush()
     s.p.wait(120)
-    print(f'\n>>> {"PASS" if ok else "FAIL"}: a 1.0.0 world gains the deathmatch when updated (arena {arena})', flush=True)
+    print(f'\n>>> {"PASS" if ok else "FAIL"}: a 1.1.0 world gets the new arena when updated (wrong: {wrong})', flush=True)
     if not ok:
-        sys.exit('FAILED: updating a 1.0.0 world')
+        sys.exit('FAILED: updating a 1.1.0 world')
 
 
 if __name__ == '__main__':

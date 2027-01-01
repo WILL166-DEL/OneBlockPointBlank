@@ -2,7 +2,7 @@ scoreboard players add #time obpb 1
 execute if score #dm obpb matches 1..2 as @a[tag=obpb.dm,scores={obpb.deaths=1..}] run function obpb:dm/eliminate
 execute as @e[type=minecraft:player,tag=obpb.out,tag=!obpb.spec] run function obpb:dm/spectate
 # No escaping through portals
-execute as @e[type=minecraft:player,tag=obpb.dm] at @s unless dimension obpb:arena in obpb:arena run tp @s 0.5 -60 0.5
+execute as @e[type=minecraft:player,tag=obpb.dm] at @s unless dimension obpb:arena in obpb:arena run tp @s 0.5 -58 0.5
 execute if score #dm obpb matches 1 run effect give @a[tag=obpb.dm] minecraft:resistance 2 4 true
 execute if score #dm obpb matches 1 if score #time obpb >= #dm_grace obpb run function obpb:dm/fight
 execute if score #dm obpb matches 2 if score #time obpb = #dm_sudden obpb run function obpb:dm/sudden_death

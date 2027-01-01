@@ -7,7 +7,7 @@ def vanilla(name):
     return json.loads(get(f'https://raw.githubusercontent.com/misode/mcmeta/{MC}-summary/{name}/data.min.json'))
 cmd=vanilla('commands'); reg=vanilla('registries')
 z=zipfile.ZipFile(sys.argv[1]); installed=set(sys.argv[2].split(',')) if len(sys.argv)>2 and sys.argv[2] else None
-files={n:z.read(n).decode() for n in z.namelist()}; err=[]
+files={n:z.read(n).decode() for n in z.namelist() if not n.endswith('.nbt')}; err=[]
 J={}
 for n,t in files.items():
     if n.endswith('.json'):
@@ -93,6 +93,9 @@ for n,t in files.items():
         if not parse(cmd,l):err.append((n,i+1,l))
         for x in re.findall(r'type=([\w:]+)',l):
             if strip(x) not in reg['entity_type']:err.append((n,'entity',x))
+for n,t in files.items():
+    for x in re.findall(r'place template obpb:(\S+)',t):
+        if f'data/obpb/structure/{x}.nbt' not in z.namelist():err.append((n,'missing arena piece',x))
 # ---- tags/tables
 for k,v in TG.items():
     for e in v['values']:

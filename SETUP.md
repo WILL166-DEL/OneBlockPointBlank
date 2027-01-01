@@ -50,7 +50,7 @@ Run these in a throwaway world.
 
 ## Deathmatch
 
-After 30 minutes of play, everyone is teleported to a walled-in arena. The border closes in for 5 minutes, and the last one standing wins.
+After 30 minutes of play, everyone is teleported to a stadium with four districts around a raised centre: a foundry, a neon city, a frozen fortress and a jungle temple. Coloured beams mark the middle. The border closes in for 5 minutes, and the last one standing wins.
 
 - A bar at the top counts down. The clock only runs while someone is online, and is saved when you quit.
 - It needs 2 players. With one, it waits at 10 seconds until someone joins.
@@ -66,9 +66,9 @@ After 30 minutes of play, everyone is teleported to a walled-in arena. The borde
 | `/function obpb:admin/deathmatch_stop` | Ends the match, sends everyone back and restarts the clock |
 | `/function obpb:admin/deathmatch_off` and `deathmatch_on` | Turns deathmatches off or on |
 
-Change the time, border speed and sizes under `deathmatch` in `builder/settings.json`. `arenaSize` can be 16 to 96.
+Change the time, border speed and sizes under `deathmatch` in `builder/settings.json`. `arenaSize` can be 64 to 96. The arena itself is drawn by `tools/make_arena.py` in the GitHub repo.
 
-**Updating from 1.0.0:** back up your world, replace `oneblock-point-blank.jar`, and open the same world.
+**Updating from an older version:** back up your world, replace `oneblock-point-blank.jar`, and open the same world.
 
 ## Multiplayer and LAN
 

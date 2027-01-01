@@ -234,12 +234,15 @@ foreach ($m in (Keys $settings.milestones)) {
 PutFn 'block/milestones' $ms
 foreach ($k in 'starter', 'rescue') { $o = Prop $settings $k; PutTable $k @(Keys $o | ForEach-Object { $q = [int](Prop $o $_); Pool (VanillaEntry $_ $q $q 1) }) }
 $d = $settings.deathmatch
-$size = [Math]::Max(16, [Math]::Min(96, [int]$d.arenaSize)); $final = [Math]::Max(1, [Math]::Min($size, [int]$d.finalSize))
+$size = [Math]::Max(64, [Math]::Min(96, [int]$d.arenaSize)); $final = [Math]::Max(1, [Math]::Min($size, [int]$d.finalSize))
 $close = [Math]::Max(1, [int](60 * [double]$d.closeMinutes)); $total = [Math]::Max(1200, [int](1200 * [double]$d.minutes))
 $grace = 20 * [int]$d.graceSeconds; $on = 0; if ($d.enabled) { $on = 1 }; $rep = 0; if ($d.repeat) { $rep = 1 }
 PutFn 'dm/border_open' @('worldborder center 0 0', "worldborder set $size", 'worldborder damage buffer 0', 'worldborder damage amount 1', 'worldborder warning distance 4')
 PutFn 'dm/border_close' @("worldborder set $final $($close)s")
-PutFn 'dm/spread' @("execute in obpb:arena run spreadplayers 0 0 6 $([int][Math]::Floor($size * 0.4)) false @a[tag=obpb.dm]")
+$pads = @(ReadJson (Join-Path $PSScriptRoot 'arena-spawns.json') | ForEach-Object { , $_ } | Where-Object { [Math]::Max([Math]::Abs($_[0] + 0.5), [Math]::Abs($_[1] + 0.5)) + 1.5 -le $size / 2 })
+$pn = 0; $padFn = @($pads | ForEach-Object { "execute if score #pad obpb matches $pn run tp @s $($_[0]).5 -60 $($_[1]).5 facing 0.5 -58 0.5"; $pn++ })
+PutFn 'dm/pads' $padFn
+PutFn 'dm/spread' @("scoreboard players set #pads obpb $($pads.Count)", "execute store result score #pad obpb run random value 0..$($pads.Count - 1)", 'execute as @e[type=minecraft:player,tag=obpb.dm,sort=random] run function obpb:dm/pad')
 PutTable 'deathmatch_kit' @(Pool (RefEntry 'pool/guns_p1' 1))
 $dmSet = @("scoreboard players set #dm_total obpb $total", "scoreboard players set #dm_secs obpb $([int]($total / 20))", "scoreboard players set #dm_min obpb $([Math]::Max(1, [int]$d.minPlayers))",
   "scoreboard players set #dm_repeat obpb $rep", "scoreboard players set #dm_grace obpb $grace", "scoreboard players set #dm_size obpb $size", "scoreboard players set #dm_sudden obpb $($grace + 20 * ($close + [int]$d.suddenDeathSeconds))",
@@ -250,6 +253,7 @@ PutFn 'setup/settings' ($dmSet + @("scoreboard players set #item_cap obpb $([int
 $tpl = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'template')).Path
 foreach ($f in @(Get-ChildItem -LiteralPath $tpl -Recurse -File)) {
   $n2 = $f.FullName.Substring($tpl.Length).Replace('\', '/').TrimStart('/')
+  if ($f.Extension -eq '.nbt') { $out[$n2] = [System.IO.File]::ReadAllBytes($f.FullName); continue }   # arena pieces
   $out[$n2] = [System.IO.File]::ReadAllText($f.FullName, $utf8).Replace("`r`n", "`n")
 }
 $out['fabric.mod.json'] = $out['fabric.mod.json'].Replace('"version": "1.0.0"', "`"version`": `"$Version`"")
@@ -259,7 +263,7 @@ if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp }
 $zip = [System.IO.Compression.ZipFile]::Open($tmp, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
   foreach ($k in @($out.Keys | Sort-Object)) {
-    $s = $zip.CreateEntry($k).Open(); $b = $utf8.GetBytes($out[$k])
+    $s = $zip.CreateEntry($k).Open(); $b = $out[$k]; if ($b -is [string]) { $b = $utf8.GetBytes($b) }
     try { $s.Write($b, 0, $b.Length) } finally { $s.Dispose() }
   }
 } finally { $zip.Dispose() }

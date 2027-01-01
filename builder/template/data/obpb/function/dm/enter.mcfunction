@@ -21,4 +21,4 @@ gamemode survival @s
 effect give @s minecraft:instant_health 1 4 true
 effect give @s minecraft:saturation 2 9 true
 execute unless items entity @s container.* #obpb:all_guns unless items entity @s weapon.offhand #obpb:all_guns run loot give @s loot obpb:deathmatch_kit
-execute in obpb:arena run tp @s 0.5 -60 0.5
+execute in obpb:arena run tp @s 0.5 -58 0.5
